@@ -12,8 +12,10 @@ import secure_runner as runner
 
 
 def submission(directory):
-    request = exchange.read_json(directory / "request.json")
-    response = exchange.read_json(directory / "response.json")
+    request_raw = engine.read_regular(directory / "request.json")
+    response_raw = engine.read_regular(directory / "response.json")
+    request = exchange.parse_json(request_raw)
+    response = exchange.parse_json(response_raw)
     receipt = exchange.read_json(directory / "receipt.json")
     candidate = engine.read_regular(directory / "fixture.py")
     exchange.validate_response(request, response, candidate)
@@ -27,6 +29,12 @@ def submission(directory):
         "provider_authenticated": False, "original_agent_trace_verified": False,
         "candidate_executed": False, "overall_score": None, "registry_updated": False,
         "next_step": "MANUAL_REVIEW_REQUIRED"}
+    # Accept legacy v0.5 receipts only if the files have the exact intake serialization.
+    exchange.require(request_raw == exchange.encoded(request) + b"\n"
+                     and response_raw == exchange.encoded(response) + b"\n", "Intake file bytes mismatch")
+    if isinstance(receipt, dict) and ("request_file_sha256" in receipt or "response_file_sha256" in receipt):
+        expected.update(request_file_sha256=engine.digest(request_raw),
+                        response_file_sha256=engine.digest(response_raw))
     exchange.require(exchange.encoded(receipt) == exchange.encoded(expected), "Receipt mismatch")
     snapshot = engine.digest(exchange.encoded({"request": request, "response": response,
                                               "repair_sha256": engine.digest(candidate)}))
