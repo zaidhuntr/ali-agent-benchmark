@@ -13,7 +13,11 @@ python -m unittest discover -s tasks -p 'ranking_fixture.py' -v
 
 The first command validates the repaired reference (5 tests). The second validates the intentionally incomplete starter fixture (3 tests). Passing those 3 tests is not evidence of a completed repair.
 
-## v0.5 candidate: manual multi-agent exchange
+## v0.6 candidate: reviewed Docker orchestration
+
+See [orchestration guide](ORCHESTRATION_GUIDE.md) for the opt-in Docker backend and local SQLite queue. Requires a dedicated Linux host, trusted local image and explicit manual review. CI tests policy and mocked Docker lifecycle; real Docker validation is separate. No automatic execution or provider calls.
+
+## v0.5: manual multi-agent exchange
 
 See [exchange guide](AGENT_EXCHANGE_GUIDE.md) for offline task issue and submission intake across six provider labels. No live connections or automatic candidate execution.
 
