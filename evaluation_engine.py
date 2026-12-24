@@ -14,22 +14,20 @@ import time
 ROOT = Path(__file__).resolve().parent
 REVISION = "be4e5251bf8061e038b6fd74cc97803dd4460ab0"
 FILES = ("TASK.md", "fixture.py", "checks.py")
-# Git blob identifiers retrieved from REVISION; SHA-256 computed over verified bytes.
+# SHA-256 of exact file bytes retrieved from the pinned REVISION.
 PINS = {
-    "002": ("6c364e4f76fa0126d695931e597943ce42c831a3", "020015149418dcd7a1b79823d685415bb7bde382", "1b096e95ea485527cecf7c922dfa696f4b95a681"),
-    "003": ("05da8a7d3e4ee6b98428268956f9291e3941747a", "613524071ba157593a32cab7d9d836d119a99cb1", "d94c793124a5b3a725ad3666aa52505a06ff3175"),
-    "004": ("ad564ba17a6c5282f1d88a9cb74a158d10f7eefa", "178004714ee0052284ef25a56fbfdf89ffd9c9d8", "971c036e03ec36b6d7194add0bc14f5059fdbb79"),
-    "005": ("bd2c70398cd0b714757a86afed15c6fb3b90fcee", "d6461c49a85732bf0d68e546647cb1e0c7980186", "d8434c055697c1ddb9b2ce9a74759ca37cd4d86f"),
+    "002": ("3ac9368f4b69f7cee820da0ccf7c11350635bfcf24060b2552cfea994b74c77c", "a73e75478ade85e429f276a40efee87e654478c7cb1393222d2cf71ece8c7aad", "5008b79812f5bc8f65bbf4a6852c33e4fcc0acc0ea3c33d1111d2746c5c5ee5e"),
+    "003": ("bef1d37100da0ae0464ed7b10c7b874841e2e678bd44247ef3fe3a23e7638585", "0eb8fb112725125d65e837b6b29252cde781ef0ef0836ab1235736225ed660ea", "d9d63085c577a19dd888d1be7813f6869986337a1ff5fa77d94c529318f4507f"),
+    "004": ("7b7d51099d34f5bd79ac17edc6d32d6e5e49cba6e3d4f496c9eb2e708d1bb081", "14bb528849407c1bf426a51733bb977eec759b0d49a34fb74e82c9b6b83a327f", "f6c1fd9844ebc9338666092642b2fda38f7cbc94aba5fa86330e4db01a17acf4"),
+    "005": ("73bc59b34ad19d2a6292debf5d65963d3eb867931ca7842c954b4b2e46ed1d79", "992689248660e6886e98716414bb3ab9b6cd81bf565ef2c78cd2a0702dae88cb", "19600899927d27eabee009729666a353a1618e2491dedcd1ec7cc0cf5aab526f"),
 }
 LIMIT = 256 * 1024
+LOG_LIMIT = 256 * 1024
+TIMEOUT = 20
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def blob_id(data):
-    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
 
 
 def read_regular(path):
@@ -48,8 +46,8 @@ def load_task(task, root=ROOT):
     directory = root / "tasks" / f"agent_{task}"
     files = {name: read_regular(directory / name) for name in FILES}
     for name, expected in zip(FILES, PINS[task]):
-        if blob_id(files[name]) != expected:
-            raise ValueError(f"Pinned blob mismatch: {name}")
+        if digest(files[name]) != expected:
+            raise ValueError(f"Pinned SHA-256 mismatch: {name}")
     return files
 
 
@@ -83,23 +81,32 @@ def environment():
 
 def run_check(directory, mode):
     start = time.monotonic()
-    try:
-        p = subprocess.run([sys.executable, "-B", "checks.py", mode],
-                           cwd=directory, env=environment(), stdin=subprocess.DEVNULL,
-                           capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=20, check=False)
-        output = p.stdout + p.stderr
-        return {"mode": mode, "exit_code": p.returncode, "timed_out": False,
-                "seconds": round(time.monotonic() - start, 6), "log": output}
-    except subprocess.TimeoutExpired:
-        return {"mode": mode, "exit_code": None, "timed_out": True,
-                "seconds": round(time.monotonic() - start, 6), "log": "Timeout; no verdict"}
+    # File-backed capture bounds memory/report size, not disk use; host quotas required.
+    with tempfile.TemporaryFile() as log:
+        timed_out = False
+        exit_code = None
+        try:
+            p = subprocess.run([sys.executable, "-B", "-s", "checks.py", mode],
+                               cwd=directory, env=environment(), stdin=subprocess.DEVNULL,
+                               stdout=log, stderr=subprocess.STDOUT,
+                               timeout=TIMEOUT, check=False)
+            exit_code = p.returncode
+        except subprocess.TimeoutExpired:
+            timed_out = True
+        log.seek(0)
+        raw = log.read(LOG_LIMIT + 1)
+    truncated = len(raw) > LOG_LIMIT
+    return {"mode": mode, "exit_code": exit_code, "timed_out": timed_out,
+            "output_truncated": truncated,
+            "seconds": round(time.monotonic() - start, 6),
+            "log": raw[:LOG_LIMIT].decode("utf-8", errors="replace")}
 
 
 def expected_result(result, count, passed):
     log = result["log"]
     summary = "OK" if passed else "FAILED (failures="
-    return (not result["timed_out"] and result["exit_code"] == (0 if passed else 1)
+    return (not result["timed_out"] and not result["output_truncated"]
+            and result["exit_code"] == (0 if passed else 1)
             and bool(re.search(rf"^Ran {count} tests? in ", log, re.MULTILINE))
             and any(line == summary if passed else line.startswith(summary)
                     for line in log.splitlines())
@@ -108,17 +115,22 @@ def expected_result(result, count, passed):
 
 
 def stage(files):
-    with tempfile.TemporaryDirectory(prefix="ali-reviewed-") as temp:
-        directory = Path(temp)
-        write_files(directory, files)
-        checks = [run_check(directory, mode) for mode in ("baseline", "contract")]
-        # Re-read the exact staged files after execution, not the external candidate.
-        try:
-            unchanged = all(read_regular(directory / name) == data
-                            for name, data in files.items())
-        except (OSError, ValueError):
-            unchanged = False
-        return checks, unchanged
+    checks = []
+    unchanged = True
+    # No baseline-to-contract shared staging state, even for a failed run.
+    for mode in ("baseline", "contract"):
+        with tempfile.TemporaryDirectory(prefix="ali-reviewed-") as temp:
+            directory = Path(temp)
+            write_files(directory, files)
+            checks.append(run_check(directory, mode))
+            try:
+                intact = (set(p.name for p in directory.iterdir()) == set(files)
+                          and all(read_regular(directory / name) == data
+                                  for name, data in files.items()))
+            except (OSError, ValueError):
+                intact = False
+            unchanged = unchanged and intact
+    return checks, unchanged
 
 
 def replay(task, candidate, *, reviewed=False, root=ROOT):
