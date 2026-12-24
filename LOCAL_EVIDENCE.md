@@ -49,3 +49,7 @@ OK
 ## Subsequent GitHub CI observation
 
 [Run 1](https://github.com/zaidhuntr/ali-agent-benchmark/actions/runs/51629516709), commit `71da5a9424e41eff6e9742bb07b141edf448f9ce`: both test commands succeeded on Python 3.10, 3.11, 3.12, 3.13 and 3.14. Python 3.9 could not be provisioned on Ubuntu 26.04 and its tests were skipped. The revised CI matrix omits 3.9. The original run remains failed overall; see the Actions page for subsequent runs. No external agent was evaluated by this CI run.
+
+## v0.2 initial branch verification (historical)
+
+[Run 4](https://github.com/zaidhuntr/ali-agent-benchmark/actions/runs/51633805477), commit `e94bf08608a071f81f87926592497d134eabdc29`: the original 8 test methods and 28 new passing test methods succeeded on all five Python versions (3.10–3.14), with four intentional starter defects confirmed. The subsequent hardening revision requires its own CI evidence; these are not external agent results.
