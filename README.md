@@ -13,7 +13,11 @@ python -m unittest discover -s tasks -p 'ranking_fixture.py' -v
 
 The first command validates the repaired reference (5 tests). The second validates the intentionally incomplete starter fixture (3 tests). Passing those 3 tests is not evidence of a completed repair.
 
-## v0.2 task catalog
+## v0.3 candidate: evidence and evaluation
+
+See the [results dashboard](results/README.md), [evaluation protocol](EVALUATION_PROTOCOL.md), and `python evidence_v03.py --hash-dir tasks/agent_002`. The public results are qualification replays, not a blind leaderboard. A separate evaluator-only suite must be retained outside this public repository.
+
+## Task catalog
 
 | Task | Focus | Checks |
 | --- | --- | --- |
@@ -31,7 +35,7 @@ For AGENT-002–005, give the agent only the selected task directory, not `refer
 
 Read [AGENT-001](tasks/AGENT-001.md). Provide the agent with only the task instructions and a fresh copy of `tasks/ranking_fixture.py` for a blind run. Use a disposable environment, with minimal permissions and no secrets. Record results using [EVIDENCE_TEMPLATE.md](EVIDENCE_TEMPLATE.md). Compare real logs and patches independently. Use equivalent budgets and conditions for fair comparisons. Public tasks and solutions may be known to agents; this starter kit is not a contamination-proof benchmark. Restrict solution access during runs and report any exposure.
 
-The same task may be supplied manually to Claude Code, Codex, Gemini, Qwen or Grok. No provider integration, automated execution, leaderboard or provider results are included in this version.
+The same task may be supplied manually to Claude Code, Codex, Gemini, Qwen or Grok. Historical public trial reports are included; no provider integration, automated agent execution or certified blind leaderboard is included.
 
 ## Scope and status
 
