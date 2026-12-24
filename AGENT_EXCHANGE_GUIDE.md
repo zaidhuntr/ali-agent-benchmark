@@ -27,6 +27,6 @@ Inspect received-002/fixture.py manually. Only after review and in an independen
 python evaluation_engine.py replay 002 received-002/fixture.py --reviewed-code
 ```
 
-No automatic registry updates, held-out execution, or score approval. The v0.4 engine is not a sandbox. This exchange layer does not enforce global request uniqueness, authenticate logs, or prevent reuse of a request in multiple new directories. Treat all submitted content as untrusted data. Review logs and remove sensitive information before publication. A local Ollama model, if already installed, can use the same manual exchange; this project does not install or invoke it.
+No automatic registry updates, held-out execution, or score approval. The v0.4 engine is not a sandbox. This exchange layer alone does not enforce global request uniqueness, authenticate logs, or prevent reuse of a request in multiple new directories. The optional v0.6 local ledger rejects duplicate registered IDs within one trusted database. Receipt request_sha256 and response_sha256 refer to canonical JSON without a final newline; request_file_sha256 and response_file_sha256 refer to the exact newly written files. Treat all submitted content as untrusted data. Review logs and remove sensitive information before publication. A local Ollama model, if already installed, can use the same manual exchange; this project does not install or invoke it.
 
 Run `python -m unittest -v test_agent_exchange` for offline tests.
