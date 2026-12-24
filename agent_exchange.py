@@ -37,9 +37,13 @@ def unique_object(pairs):
     return result
 
 
-def read_json(path):
-    return json.loads(engine.read_regular(path), object_pairs_hook=unique_object,
+def parse_json(data):
+    return json.loads(data, object_pairs_hook=unique_object,
                       parse_constant=lambda value: require(False, "Non-finite JSON value"))
+
+
+def read_json(path):
+    return parse_json(engine.read_regular(path))
 
 
 def write_json(path, obj):
@@ -124,6 +128,8 @@ def intake(request_path, response_path, candidate_path, output):
                "repair_sha256": response["repair_sha256"],
                "request_sha256": engine.digest(encoded(request)),
                "response_sha256": engine.digest(encoded(response)),
+               "request_file_sha256": engine.digest(encoded(request) + b"\n"),
+               "response_file_sha256": engine.digest(encoded(response) + b"\n"),
                "provider_authenticated": False, "original_agent_trace_verified": False,
                "candidate_executed": False, "overall_score": None, "registry_updated": False,
                "next_step": "MANUAL_REVIEW_REQUIRED" if candidate is not None else "NOT_TESTED"}
