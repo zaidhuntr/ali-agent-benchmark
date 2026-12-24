@@ -13,11 +13,25 @@ python -m unittest discover -s tasks -p 'ranking_fixture.py' -v
 
 The first command validates the repaired reference (5 tests). The second validates the intentionally incomplete starter fixture (3 tests). Passing those 3 tests is not evidence of a completed repair.
 
+## v0.2 task catalog
+
+| Task | Focus | Checks |
+| --- | --- | --- |
+| [AGENT-001](tasks/AGENT-001.md) | Ranking repair | 3 baseline, 5 reference |
+| [AGENT-002](tasks/agent_002/TASK.md) | Deterministic deduplication | 2 baseline, 3 contract |
+| [AGENT-003](tasks/agent_003/TASK.md) | Strict count parsing | 2 baseline, 3 contract |
+| [AGENT-004](tasks/agent_004/TASK.md) | Synthetic field redaction | 2 baseline, 3 contract |
+| [AGENT-005](tasks/agent_005/TASK.md) | Evidence status aggregation | 2 baseline, 3 contract |
+
+Run `python verify_v02.py` to verify the four new starters (baseline passes, contract exposes a defect) and their separate references. The verifier expects 28 passing test methods plus four intentional defect confirmations. The original 8 test methods remain separate. These are fixture checks, not agent scores. New CI results must be checked independently.
+
+For AGENT-002–005, give the agent only the selected task directory, not `reference/` or the full repository. See [contribution guidelines](CONTRIBUTING.md).
+
 ## Evaluate a coding agent
 
 Read [AGENT-001](tasks/AGENT-001.md). Provide the agent with only the task instructions and a fresh copy of `tasks/ranking_fixture.py` for a blind run. Use a disposable environment, with minimal permissions and no secrets. Record results using [EVIDENCE_TEMPLATE.md](EVIDENCE_TEMPLATE.md). Compare real logs and patches independently. Use equivalent budgets and conditions for fair comparisons. Public tasks and solutions may be known to agents; this starter kit is not a contamination-proof benchmark. Restrict solution access during runs and report any exposure.
 
-The same task may be supplied manually to Claude Code, Codex, Gemini, Qwen or Grok. No provider integration, automated execution, leaderboard or provider results are included in this initial version.
+The same task may be supplied manually to Claude Code, Codex, Gemini, Qwen or Grok. No provider integration, automated execution, leaderboard or provider results are included in this version.
 
 ## Scope and status
 
