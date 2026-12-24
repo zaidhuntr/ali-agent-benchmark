@@ -14,6 +14,8 @@ def suites(impl):
         def test_mixed_case(self):
             self.assertEqual(impl.redact_record({'TOKEN': 'x', 'Password': 'y', 'Api_Key': 'z'}), {'TOKEN': '[REDACTED]', 'Password': '[REDACTED]', 'Api_Key': '[REDACTED]'})
 
+            self.assertEqual(impl.redact_record({'paßword': 'x', 'paſſword': 'y'}), {'paßword': '[REDACTED]', 'paſſword': '[REDACTED]'})
+
         def test_exact_match_only(self):
             self.assertEqual(impl.redact_record({'token_count': 4, 'user_password_hint': 'demo'}), {'token_count': 4, 'user_password_hint': 'demo'})
 

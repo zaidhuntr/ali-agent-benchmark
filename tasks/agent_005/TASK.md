@@ -2,7 +2,7 @@
 
 ## Contract
 
-Given a list of strings, allow only 'success', 'failed', and 'not_tested'. Reject any other status with ValueError, even if another entry is failed. Return 'FAIL' if any valid entry failed, 'PASS' if the list is nonempty and all entries succeeded, and 'INCOMPLETE' otherwise (including an empty list). The result summarizes reported statuses only; it does not verify evidence authenticity.
+Given a list, accept only string entries equal to 'success', 'failed', and 'not_tested'. Reject any other entry (including non-strings and unhashable objects) with ValueError, even if another entry is failed. Return 'FAIL' if any valid entry failed, 'PASS' if the list is nonempty and all entries succeeded, and 'INCOMPLETE' otherwise (including an empty list). The result summarizes reported statuses only; it does not verify evidence authenticity.
 
 ## Procedure
 

@@ -23,7 +23,7 @@ The first command validates the repaired reference (5 tests). The second validat
 | [AGENT-004](tasks/agent_004/TASK.md) | Synthetic field redaction | 2 baseline, 3 contract |
 | [AGENT-005](tasks/agent_005/TASK.md) | Evidence status aggregation | 2 baseline, 3 contract |
 
-Run `python verify_v02.py` to verify the four new starters (baseline passes, contract exposes a defect) and their separate references. The verifier expects 28 passing test methods plus four intentional defect confirmations. The original 8 test methods remain separate. These are fixture checks, not agent scores. New CI results must be checked independently.
+Run `python verify_v02.py` to verify the four new starters (baseline passes, contract exposes a defect) and their separate references. The verifier expects 28 passing test methods plus four intentional defect confirmations and 16 subprocess CLI invocations (starter and reference). The CLI checks are repeated executions, not additional unique test methods. The original 8 test methods remain separate. These are fixture checks, not agent scores. New CI results must be checked independently. All tests and reference answers are public; this is a smoke/qualification starter kit, not a contamination-resistant evaluation. Held-out tests are not included.
 
 For AGENT-002–005, give the agent only the selected task directory, not `reference/` or the full repository. See [contribution guidelines](CONTRIBUTING.md).
 

@@ -18,9 +18,10 @@ def suites(impl):
 
         def test_failure_precedence(self):
             self.assertEqual(impl.summarize(['not_tested', 'failed']), 'FAIL')
+            self.assertEqual(impl.summarize(['failed', 'not_tested']), 'FAIL')
 
         def test_unknown(self):
-            for statuses in (['unknown'], ['failed', 'unknown']):
+            for statuses in (['unknown'], ['failed', 'unknown'], ['SUCCESS'], ['success '], [' success'], [None], [1], [[]], ['failed', {}]):
                 with self.subTest(statuses=statuses):
                     with self.assertRaises(ValueError):
                         impl.summarize(statuses)

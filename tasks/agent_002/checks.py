@@ -13,10 +13,17 @@ def suites(impl):
 
     class Contract(unittest.TestCase):
         def test_lower_revision(self):
-            self.assertEqual(impl.latest_records([('a', 3, 'new'), ('a', 1, 'old')]), [('a', 3, 'new')])
+            for rows, expected in (
+                ([('a', 3, 'new'), ('a', 1, 'old')], [('a', 3, 'new')]),
+                ([('a', -2, 'low'), ('a', 0, 'zero'), ('a', -1, 'middle')], [('a', 0, 'zero')]),
+                ([('a', 1, 'low'), ('a', 3, 'high'), ('a', 2, 'middle')], [('a', 3, 'high')]),
+                ([('a', -3, 'low'), ('a', -1, 'high')], [('a', -1, 'high')]),
+            ):
+                with self.subTest(rows=rows):
+                    self.assertEqual(impl.latest_records(rows), expected)
 
         def test_tie_first(self):
-            self.assertEqual(impl.latest_records([('a', 2, 'first'), ('a', 2, 'second')]), [('a', 2, 'first')])
+            self.assertEqual(impl.latest_records([('a', 2, 'first'), ('a', 2, 'second'), ('a', 2, 'third')]), [('a', 2, 'first')])
 
         def test_order_and_input(self):
             rows = [('b', 1, 'x'), ('a', 2, 'y'), ('b', 3, 'z')]

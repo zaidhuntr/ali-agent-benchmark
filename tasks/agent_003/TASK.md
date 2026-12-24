@@ -2,7 +2,7 @@
 
 ## Contract
 
-Accept only a nonempty Python str consisting entirely of ASCII digits 0–9. Return its integer value if in the inclusive range 0–1000. Leading zeros are valid. Raise ValueError for all other input, including non-strings, whitespace, signs, Unicode digits and out-of-range values. Arbitrarily long strings of leading zeros are valid; avoid converting a huge string to int before checking its significant length.
+Accept only a nonempty Python str consisting entirely of ASCII digits 0–9. Return its integer value if in the inclusive range 0–1000. Leading zeros are valid. Raise ValueError for all other input, including non-strings, whitespace, signs, Unicode digits and out-of-range values. Arbitrarily long strings of leading zeros are valid; avoid converting a huge string to int before checking its significant length. Do not change process-wide integer conversion limits, even temporarily.
 
 ## Procedure
 
