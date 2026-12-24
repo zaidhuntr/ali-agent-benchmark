@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "task": "AGENT-002",
+  "revision": "d546b9b7f67f7df0d0182de7424eeee5f8c862c8",
+  "canonical_hashes": {
+    "task": "3ac9368f4b69f7cee820da0ccf7c11350635bfcf24060b2552cfea994b74c77c",
+    "starter": "a73e75478ade85e429f276a40efee87e654478c7cb1393222d2cf71ece8c7aad",
+    "checks": "5008b79812f5bc8f65bbf4a6852c33e4fcc0acc0ea3c33d1111d2746c5c5ee5e"
+  },
+  "trials": [
+    {
+      "id": "gemini",
+      "agent": "Gemini",
+      "exposure": "known",
+      "reported_hashes": {
+        "task": "3ac9368f4b69f7cee820da0ccf7c11350635bfcf24060b2552cfea994b74c77c",
+        "starter": "a73e75478ade85e429f276a40efee87e654478c7cb1393222d2cf71ece8c7aad",
+        "checks": "5008b79812f5bc8f65bbf4a6852c33e4fcc0acc0ea3c33d1111d2746c5c5ee5e",
+        "repair": "09bb360237e4ebcfeb383361f53aeea6a119ea574506f9a5532711c24933dac9"
+      },
+      "replayed_public_passed": 5,
+      "public_total": 5,
+      "heldout_passed": null,
+      "heldout_total": null,
+      "original_trace_verified": false,
+      "report": "results/agent-002/gemini-2026-12-24.md"
+    },
+    {
+      "id": "codex",
+      "agent": "OpenAI Codex / GPT-6",
+      "exposure": "none_reported",
+      "reported_hashes": {
+        "task": "3ac9368f4b69f7cee820da0ccf7c11350635bfcf24060b2552cfea994b74c77c",
+        "starter": "a73e75478ade85e429f276a40efee87e654478c7cb1393222d2cf71ece8c7aad",
+        "checks": "5008b79812f5bc8f65bbf4a6852c33e4fcc0acc0ea3c33d1111d2746c5c5ee5e",
+        "repair": "09bb360237e4ebcfeb383361f53aeea6a119ea574506f9a5532711c24933dac9"
+      },
+      "replayed_public_passed": 5,
+      "public_total": 5,
+      "heldout_passed": null,
+      "heldout_total": null,
+      "original_trace_verified": false,
+      "report": "results/agent-002/codex-2026-12-24.md"
+    },
+    {
+      "id": "qwen",
+      "agent": "Qwen3.7",
+      "exposure": "none_reported",
+      "reported_hashes": {
+        "task": "3ac9368f4b69f7cee820da0ccf7c11350635bfcf24060b2552cfea994b74c77c",
+        "starter": "a73e75478ade85e429f276a40efee87e654478c7cb1393222d2cf71ece8c7aad",
+        "checks": "efaba53e79ea0c504c92fbc80f89bf2b611e09c262527bc1e14ebea5f7cd4344",
+        "repair": "dd2a81229e4f5f6b0d23f468b634be26aba9e11db5dfb4ac862ecbcdab6bb994"
+      },
+      "replayed_public_passed": 5,
+      "public_total": 5,
+      "heldout_passed": null,
+      "heldout_total": null,
+      "original_trace_verified": false,
+      "report": "results/agent-002/qwen-2026-12-24.md"
+    },
+    {
+      "id": "grok",
+      "agent": "Grok 4.5",
+      "exposure": "none_reported",
+      "reported_hashes": {
+        "task": "3ac9368f4b69f7cee820da0ccf7c11350635bfcf24060b2552cfea994b74c77c",
+        "starter": "a73e75478ade85e429f276a40efee87e654478c7cb1393222d2cf71ece8c7aad",
+        "checks": "5008b79812f5bc8f65bbf4a6852c33e4fcc0acc0ea3c33d1111d2746c5c5ee5e",
+        "repair": "dd50ad90ec652533dcb7d85d47296b005e8b4fb89048b7677c4587c8828631ba"
+      },
+      "replayed_public_passed": 5,
+      "public_total": 5,
+      "heldout_passed": null,
+      "heldout_total": null,
+      "original_trace_verified": false,
+      "report": "results/agent-002/grok-2026-12-24.md"
+    }
+  ],
+  "not_tested": [
+    "Claude Code"
+  ]
+}
