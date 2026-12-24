@@ -10,7 +10,7 @@ From a trusted checkout with the pinned task files:
 python evaluation_engine.py prepare 002 agent-input
 ```
 
-Creates a **new** directory containing only TASK.md, fixture.py and checks.py. Original bytes must match the task catalog's pinned Git blob identifiers; the command emits SHA-256 fingerprints in JSON. Keep the manifest with reviewer evidence. Give only the three files to the agent; do not provide reference implementations, registry or held-out suites.
+Creates a **new** directory containing only TASK.md, fixture.py and checks.py. Original bytes must match the task catalog's pinned SHA-256 digests; the command emits SHA-256 fingerprints in JSON. Keep the manifest with reviewer evidence. Give only the three files to the agent; do not provide reference implementations, registry or held-out suites.
 
 ## Replay a reviewed submission
 
@@ -20,9 +20,9 @@ Obtain the complete repaired fixture.py from the agent. Inspect it and the patch
 python evaluation_engine.py replay 002 reviewed_fixture.py --reviewed-code > replay.json
 ```
 
-The engine verifies canonical inputs, creates separate temporary starter and repair directories, runs the two suites in each with a 20-second subprocess timeout, records actual output, exit codes, durations and hashes, and checks staged files afterward. It never edits the original task or candidate. Exit 0 means functional replay pass; exit 1 means fail; exit 2 means input/usage error. A timeout does not produce a pass.
+The engine verifies canonical inputs, creates a fresh temporary directory for each of the four suite invocations, excludes Python user site-packages with -s, applies a 20-second subprocess timeout, records output, exit codes, durations and hashes, and rejects any added, removed or modified staged file after each invocation. It never edits the original task or candidate. Exit 0 means functional replay pass; exit 1 means fail; exit 2 means input/usage error. A timeout or truncated output does not produce a pass. Captured output is file-backed, with at most 256 KiB of bytes retained per invocation; external disk quotas remain necessary because the child can write more before exit.
 
-**Security limitations:** The temporary directory, minimal environment and timeout are not a sandbox. The flag is a reviewer attestation, not a security mechanism. The candidate runs in the same interpreter as tests and could falsify output, modify files, spawn descendants, or access host resources. The tool is for manually reviewed, trusted repairs only; never run unknown agent code directly on a sensitive host. External OS-level isolation, resource limits, code review and trustworthy evaluation are required. Do not publish raw logs without reviewing for sensitive content.
+**Security limitations:** The temporary directory, minimal environment and timeout are not a sandbox. The flag is a reviewer attestation, not a security mechanism. The candidate runs in the same interpreter as tests and could falsify output, modify files, spawn descendants (the timeout is not a process-tree kill), restore changed files before inspection, or access host resources. The tool is for manually reviewed, trusted repairs only; never run unknown agent code directly on a sensitive host. External OS-level isolation, resource limits, code review and trustworthy evaluation are required. Do not publish raw logs without reviewing for sensitive content.
 
 ## Scores and comparison
 
