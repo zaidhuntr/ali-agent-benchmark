@@ -28,5 +28,4 @@ The same task may be supplied manually to Claude Code, Codex, Gemini, Qwen or Gr
 
 Contributions: propose new deterministic synthetic tasks, test cases or evidence checks. Do not upload proprietary data, credentials or unverified agent results.
 
-License: MIT (see LICENSE). This release candidate is prepared for the repository owner’s approval before public distribution.
-
+License: MIT (see LICENSE).
