@@ -3,9 +3,11 @@
 - UTC: 2026-12-24T16:52:10.590031+00:00
 - Python: 3.13.5
 - OS: Linux 6.18.64
-- Scope: local fixture tests only. GitHub Actions, other Python versions and external agents are not verified.
+- Scope: local fixture tests only. At the time of this local run, GitHub Actions, other Python versions and external agents were not verified.
 
-## SHA-256 of verified inputs
+## SHA-256 recorded for the local package before publication
+
+Historical local package fingerprints; not asserted to match subsequent GitHub revisions.
 
 - `sandbox.py`: `ccfdb7a6045d6ffc094031d911817151be99eca9a6c83f3a91579e63270d124e`
 - `tasks/ranking_fixture.py`: `66cb66c76805235ee0818014519a70b7f66f7699ed8b0e9cd005a12f0f8dd457`
@@ -43,3 +45,7 @@ Ran 3 tests in 0.000s
 
 OK
 ```
+
+## Subsequent GitHub CI observation
+
+[Run 1](https://github.com/zaidhuntr/ali-agent-benchmark/actions/runs/51629516709), commit `71da5a9424e41eff6e9742bb07b141edf448f9ce`: both test commands succeeded on Python 3.10, 3.11, 3.12, 3.13 and 3.14. Python 3.9 could not be provisioned on Ubuntu 26.04 and its tests were skipped. The revised CI matrix omits 3.9. The original run remains failed overall; see the Actions page for subsequent runs. No external agent was evaluated by this CI run.

@@ -4,7 +4,7 @@ A small, reproducible, provider-neutral coding-agent qualification starter kit, 
 
 ## Quick start
 
-Target: Python 3.9–3.14; no third-party dependencies. Python 3.9 is included for legacy compatibility, not recommended for new deployments. See local evidence for versions actually tested; the CI matrix is configured, not yet verified on GitHub.
+Tested on GitHub Actions: Python 3.10–3.14; no third-party dependencies. Python 3.10 is retained for legacy compatibility. Python 3.9 was removed from the CI matrix because the Ubuntu 26.04 runner could not provision it; no Python 3.9 tests ran. See the [original CI run](https://github.com/zaidhuntr/ali-agent-benchmark/actions/runs/51629516709) and [current CI results](https://github.com/zaidhuntr/ali-agent-benchmark/actions). These results verify fixture tests, not external agent capabilities.
 
 ```sh
 python -m unittest -v sandbox
