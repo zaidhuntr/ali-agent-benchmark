@@ -13,7 +13,11 @@ python -m unittest discover -s tasks -p 'ranking_fixture.py' -v
 
 The first command validates the repaired reference (5 tests). The second validates the intentionally incomplete starter fixture (3 tests). Passing those 3 tests is not evidence of a completed repair.
 
-## v0.3 candidate: evidence and evaluation
+## v0.4 candidate: evaluation engine
+
+See [engine guide](ENGINE_GUIDE.md) for pinned task packaging, reviewed local replay and read-only score previews. The engine does not provide a security sandbox or provider automation; use an independently isolated environment for reviewed submissions.
+
+## v0.3: evidence and evaluation
 
 See the [results dashboard](results/README.md), [evaluation protocol](EVALUATION_PROTOCOL.md), and `python evidence_v03.py --hash-dir tasks/agent_002`. The public results are qualification replays, not a blind leaderboard. A separate evaluator-only suite must be retained outside this public repository.
 
