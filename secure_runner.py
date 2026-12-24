@@ -27,12 +27,12 @@ def validate_image(image):
     return image
 
 
-def docker_prefix():
+def docker_prefix(config):
     require(os.name == "posix" and os.uname().sysname == "Linux",
             "Docker backend requires a dedicated Linux host")
     binary = shutil.which("docker")
     require(binary is not None, "Docker executable unavailable")
-    return [binary, "--host", DOCKER_HOST]
+    return [binary, "--config", str(config), "--host", DOCKER_HOST]
 
 
 def docker_env():
@@ -52,7 +52,7 @@ def create_args(name, directory, image, mode):
     require(re.fullmatch(r"ali-replay-[0-9a-f]{32}", name) is not None, "Container name")
     require(directory.is_absolute() and "," not in str(directory), "Unsafe mount path")
     return ["create", "--name", name, "--pull", "never", "--network", "none",
-            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges=true",
+            "--read-only", "--ipc", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges=true",
             "--user", "65534:65534", "--pids-limit", "32", "--memory", "128m",
             "--memory-swap", "128m", "--cpus", "0.5", "--ulimit", "nofile=64:64",
             "--ulimit", "core=0:0", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m",
@@ -125,7 +125,7 @@ def run_container(prefix, directory, image, mode):
     finally:
         # Always attempt removal, including an ambiguous create timeout.
         try:
-            cleanup = control(prefix, "rm", "-f", name)
+            cleanup = control(prefix, "rm", "-f", "-v", name)
             result["cleanup_ok"] = cleanup.returncode == 0
         except (OSError, subprocess.TimeoutExpired):
             result["cleanup_ok"] = False
@@ -166,16 +166,17 @@ def replay(task, candidate, image, *, reviewed=False):
     require(isinstance(candidate, bytes) and 0 < len(candidate) <= engine.LIMIT,
             "Invalid candidate bytes")
     require(candidate != original["fixture.py"], "Unchanged starter")
-    prefix = docker_prefix()
-    inspected = control(prefix, "image", "inspect", "--format", "{{.Id}}", image)
-    require(inspected.returncode == 0 and inspected.stdout.strip() == image,
-            "Pinned local image unavailable; no pull attempted")
     repaired = dict(original, **{"fixture.py": candidate})
-    before = stage(prefix, original, image)
-    ready = len(before) == 2 and all(r["infrastructure_ok"] and r["cleanup_ok"]
-                                    and r["staged_files_unchanged"] for r in before)
-    starter_ok = ready and engine.expected_result(before[0], 2, True) and engine.expected_result(before[1], 3, False)
-    after = stage(prefix, repaired, image) if starter_ok else []
+    with tempfile.TemporaryDirectory(prefix="ali-docker-config-") as config:
+        prefix = docker_prefix(Path(config))
+        inspected = control(prefix, "image", "inspect", "--format", "{{.Id}} {{json .Config.Volumes}}", image)
+        require(inspected.returncode == 0 and inspected.stdout.strip() in (image + " null", image + " {}"),
+                "Pinned local image unavailable or declares volumes; no pull attempted")
+        before = stage(prefix, original, image)
+        ready = len(before) == 2 and all(r["infrastructure_ok"] and r["cleanup_ok"]
+                                        and r["staged_files_unchanged"] for r in before)
+        starter_ok = ready and engine.expected_result(before[0], 2, True) and engine.expected_result(before[1], 3, False)
+        after = stage(prefix, repaired, image) if starter_ok else []
     complete = len(after) == 2 and all(r["infrastructure_ok"] and r["cleanup_ok"]
                                        and r["staged_files_unchanged"] for r in after)
     passed = complete and engine.expected_result(after[0], 2, True) and engine.expected_result(after[1], 3, True)
