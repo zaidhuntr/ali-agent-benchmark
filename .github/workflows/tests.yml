@@ -20,3 +20,5 @@ jobs:
       - run: python -m unittest -v sandbox
       - run: python -m unittest discover -s tasks -p 'ranking_fixture.py' -v
       - run: python verify_v02.py
+      - run: python evidence_v03.py --hash-dir tasks/agent_002
+      - run: python -m unittest -v test_evidence_v03
