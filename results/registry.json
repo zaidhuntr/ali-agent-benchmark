@@ -23,7 +23,8 @@
       "heldout_passed": null,
       "heldout_total": null,
       "original_trace_verified": false,
-      "report": "results/agent-002/gemini-2026-12-24.md"
+      "report": "results/agent-002/gemini-2026-12-24.md",
+      "heldout_suite_sha256": null
     },
     {
       "id": "codex",
@@ -40,7 +41,8 @@
       "heldout_passed": null,
       "heldout_total": null,
       "original_trace_verified": false,
-      "report": "results/agent-002/codex-2026-12-24.md"
+      "report": "results/agent-002/codex-2026-12-24.md",
+      "heldout_suite_sha256": null
     },
     {
       "id": "qwen",
@@ -57,7 +59,8 @@
       "heldout_passed": null,
       "heldout_total": null,
       "original_trace_verified": false,
-      "report": "results/agent-002/qwen-2026-12-24.md"
+      "report": "results/agent-002/qwen-2026-12-24.md",
+      "heldout_suite_sha256": null
     },
     {
       "id": "grok",
@@ -74,7 +77,8 @@
       "heldout_passed": null,
       "heldout_total": null,
       "original_trace_verified": false,
-      "report": "results/agent-002/grok-2026-12-24.md"
+      "report": "results/agent-002/grok-2026-12-24.md",
+      "heldout_suite_sha256": null
     }
   ],
   "not_tested": [
