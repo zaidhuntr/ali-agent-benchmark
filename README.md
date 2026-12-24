@@ -13,7 +13,11 @@ python -m unittest discover -s tasks -p 'ranking_fixture.py' -v
 
 The first command validates the repaired reference (5 tests). The second validates the intentionally incomplete starter fixture (3 tests). Passing those 3 tests is not evidence of a completed repair.
 
-## v0.6 candidate: reviewed Docker orchestration
+## v0.7 candidate: opt-in local agent connector
+
+See [connector guide](CONNECTOR_GUIDE.md) for one-shot Ollama loopback generation with zero paid API budget, model inventory pinning and standard submission intake. Live Ollama inference and Docker runtime remain unverified. Other providers remain manual-only; no automatic candidate execution.
+
+## v0.6: reviewed Docker orchestration
 
 See [orchestration guide](ORCHESTRATION_GUIDE.md) for the opt-in Docker backend and local SQLite queue. Requires a dedicated Linux host, trusted local image and explicit manual review. CI tests policy and mocked Docker lifecycle; real Docker validation is separate. No automatic execution or provider calls.
 
@@ -47,7 +51,7 @@ For AGENT-002–005, give the agent only the selected task directory, not `refer
 
 Read [AGENT-001](tasks/AGENT-001.md). Provide the agent with only the task instructions and a fresh copy of `tasks/ranking_fixture.py` for a blind run. Use a disposable environment, with minimal permissions and no secrets. Record results using [EVIDENCE_TEMPLATE.md](EVIDENCE_TEMPLATE.md). Compare real logs and patches independently. Use equivalent budgets and conditions for fair comparisons. Public tasks and solutions may be known to agents; this starter kit is not a contamination-proof benchmark. Restrict solution access during runs and report any exposure.
 
-The same task may be supplied manually to Claude Code, Codex, Gemini, Qwen or Grok. Historical public trial reports are included; manual exchange is supported, but no live provider integration, automated agent execution or certified blind leaderboard is included.
+The same task may be supplied manually to Claude Code, Codex, Gemini, Qwen or Grok. Historical public trial reports are included; manual exchange is supported, plus an opt-in local Ollama transport whose live runtime is not yet verified. No cloud provider calls, automated agent execution or certified blind leaderboard is included.
 
 ## Scope and status
 
