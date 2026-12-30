@@ -80,6 +80,7 @@ def create_request(provider, task, output):
     task_dir = output / "task"
     task_dir.mkdir(mode=0o700)
     engine.write_files(task_dir, originals)
+    engine.verify_package(task, task_dir)
     write_json(output / "request.json", request)
     template = {k: request[k] for k in ("schema_version", "request_id", "provider",
                 "task", "revision", "original_sha256")}

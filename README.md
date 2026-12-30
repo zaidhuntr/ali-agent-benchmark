@@ -47,6 +47,15 @@ Run `python verify_v02.py` to verify the four new starters (baseline passes, con
 
 For AGENT-002–005, give the agent only the selected task directory, not `reference/` or the full repository. See [contribution guidelines](CONTRIBUTING.md).
 
+Package and verify public task handoffs before sharing them:
+
+```sh
+python evaluation_engine.py prepare 002 /tmp/agent-002-package
+python evaluation_engine.py verify-package 002 /tmp/agent-002-package
+```
+
+The verifier rejects extra files, missing files, symlinks, and any byte mismatch against the pinned task revision. It is a contamination-boundary check, not a security sandbox or evidence of a blind run.
+
 ## Evaluate a coding agent
 
 Read [AGENT-001](tasks/AGENT-001.md). Provide the agent with only the task instructions and a fresh copy of `tasks/ranking_fixture.py` for a blind run. Use a disposable environment, with minimal permissions and no secrets. Record results using [EVIDENCE_TEMPLATE.md](EVIDENCE_TEMPLATE.md). Compare real logs and patches independently. Use equivalent budgets and conditions for fair comparisons. Public tasks and solutions may be known to agents; this starter kit is not a contamination-proof benchmark. Restrict solution access during runs and report any exposure.
