@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -31,10 +32,22 @@ def digest(data):
 
 
 def read_regular(path):
-    if path.is_symlink() or not path.is_file():
-        raise ValueError(f"Not a regular input file: {path.name}")
-    with path.open("rb") as stream:
-        data = stream.read(LIMIT + 1)
+    flags = os.O_RDONLY
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(path, flags)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"Not a regular input file: {path.name}") from exc
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise ValueError(f"Not a regular input file: {path.name}")
+        with os.fdopen(descriptor, "rb", closefd=True) as stream:
+            descriptor = None
+            data = stream.read(LIMIT + 1)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
     if len(data) > LIMIT:
         raise ValueError(f"Input too large: {path.name}")
     return data
@@ -67,6 +80,22 @@ def prepare(task, output, root=ROOT):
     write_files(output, files)
     return {"task": f"AGENT-{task}", "revision": REVISION,
             "sha256": hashes(files), "files": list(FILES)}
+
+
+def verify_package(task, package, root=ROOT):
+    """Require an exact, reference-free public task package."""
+    expected = load_task(task, root)
+    if not package.is_dir() or package.is_symlink():
+        raise ValueError("Package must be a regular directory")
+    actual_names = {path.name for path in package.iterdir()}
+    if actual_names != set(FILES):
+        raise ValueError("Package files mismatch")
+    actual = {name: read_regular(package / name) for name in FILES}
+    if actual != expected:
+        raise ValueError("Package SHA-256 mismatch")
+    return {"task": f"AGENT-{task}", "revision": REVISION,
+            "sha256": hashes(actual), "files": list(FILES),
+            "reference_free": True}
 
 
 def environment():
@@ -164,6 +193,9 @@ def main():
     package = sub.add_parser("prepare")
     package.add_argument("task", choices=PINS)
     package.add_argument("output", type=Path)
+    verification = sub.add_parser("verify-package")
+    verification.add_argument("task", choices=PINS)
+    verification.add_argument("package", type=Path)
     runner = sub.add_parser("replay")
     runner.add_argument("task", choices=PINS)
     runner.add_argument("candidate", type=Path)
@@ -174,6 +206,8 @@ def main():
     try:
         if args.command == "prepare":
             report = prepare(args.task, args.output)
+        elif args.command == "verify-package":
+            report = verify_package(args.task, args.package)
         elif args.command == "replay":
             report = replay(args.task, args.candidate, reviewed=args.reviewed_code)
         else:

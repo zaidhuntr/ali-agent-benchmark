@@ -17,8 +17,28 @@ class EngineTests(unittest.TestCase):
                     manifest = engine.prepare(task, out)
                     self.assertEqual(set(p.name for p in out.iterdir()), set(engine.FILES))
                     self.assertEqual(manifest["sha256"], engine.hashes(engine.load_task(task)))
+                    verified = engine.verify_package(task, out)
+                    self.assertTrue(verified["reference_free"])
                     with self.assertRaises(FileExistsError):
                         engine.prepare(task, out)
+
+    def test_package_rejects_extra_tampered_or_missing_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            package = root / "package"
+            engine.prepare("002", package)
+
+            (package / "extra.txt").write_text("reference", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Package files mismatch"):
+                engine.verify_package("002", package)
+            (package / "extra.txt").unlink()
+
+            (package / "TASK.md").write_text("tampered", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Package SHA-256 mismatch"):
+                engine.verify_package("002", package)
+            (package / "TASK.md").unlink()
+            with self.assertRaisesRegex(ValueError, "Package files mismatch"):
+                engine.verify_package("002", package)
 
     def test_tampered_input(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -145,6 +165,11 @@ class EngineTests(unittest.TestCase):
             p = call("prepare", "002", output)
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertEqual(set(json.loads(p.stdout)["files"]), set(engine.FILES))
+            p = call("verify-package", "002", output)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertTrue(json.loads(p.stdout)["reference_free"])
+            (Path(output) / "extra.txt").write_text("exposure", encoding="utf-8")
+            self.assertEqual(call("verify-package", "002", output).returncode, 2)
             self.assertEqual(call("prepare", "002", output).returncode, 2)
         reference = str(engine.ROOT / "reference/agent_002.py")
         starter = str(engine.ROOT / "tasks/agent_002/fixture.py")
